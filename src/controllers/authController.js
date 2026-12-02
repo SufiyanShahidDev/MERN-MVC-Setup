@@ -44,7 +44,7 @@ const loginController = async (req, res) => {
         email: user.email
       },
       process.env.JWT_SECRET_KEY,
-    //   { expiresIn: "1h" },
+      { expiresIn: 60*60 },
     );
 
     if (user.email !== email) {

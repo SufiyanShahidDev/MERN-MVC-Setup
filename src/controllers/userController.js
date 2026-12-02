@@ -1,80 +1,107 @@
-import User from "../models/user.js"
+import User from "../models/user.js";
+import jwt from "jsonwebtoken";
+
 
 const getAllUsers = async (req, res) => {
-    
-    try {
+  try {
+    const limit = req.query.limit || 10;
+    const page = req.query.page - 1;
+    const sort = req.query.sort || 1;
 
-      const limit = req.query.limit || 10;
-      const page = req.query.page - 1
-       const sort = req.query.sort || 1 
+    const allUsers = await User.find()
+      .limit(limit)
+      .skip(page * limit)
+      .sort(sort);
 
-        const allUsers = await User.find().limit(limit).skip(page * limit).sort(sort)
+    return res.status(200).json({
+      status: "true",
+      message: "all users retrieved successfully!",
+      data: allUsers,
+    });
+  } catch (error) {
+    return res.status(400).json({
+      status: "false",
+      message: error.message,
+    });
+  }
+};
 
+const updateUser = async (req, res) => {
+  try {
+    const token = req.headers.authorization && req.headers.authorization.split(" ")[1];
 
-         return res.status(200).json({
-            status:"true",
-            message:"all users retrieved successfully!",
-            data:allUsers
-        })
-
-    } catch (error) {
-         return res.status(400).json({
-            status:"false",
-            message: error.message
-        })
+    console.log(token);
+    if (!token) {
+      return res.status(400).json({
+        status: "false",
+        message: "Token not found",
+      });
     }
-}
 
+    var decoded = jwt.verify(token, process.env.JWT_SECRET_KEY);
 
-const updateUserController = async (req, res) => {
-    
-    // throw "id nhi haiii"
-    try {
-        const {about} = req.body;
-     const {id} = req.params;
-const user = await User.findById({_id : id})
+    // if (!decoded) {
+    //   return res.status(400).json({
+    //     status: "false",
+    //     message: "User not found",
+    //   });
+    // }
 
+    const updateUser = await User.findByIdAndUpdate(decoded.id, req.body)
 
-user.about = about
+    res.status(200).json({
+        status: "true",
+        message: "User updated Successfully",
+    })
 
-// save user
-await user.save()
-console.log("user update hogiya...");
+  } catch (error) {
+    res.status(400).json({
+      status: "false",
+      message: error.message,
+    });
+  }
+};
 
+// const updateUserController = async (req, res) => {
+//   // throw "id nhi haiii"
+//   try {
+//     const { about } = req.body;
+//     const { id } = req.params;
+//     const user = await User.findById({ _id: id });
 
-return res.status(200).json({
-    status:"true",
-    message :"updated user successfully",
-    user : user
-})
+//     user.about = about;
 
-    } catch (error) {
-       
-       throw error.message
-        
-    }
-}
+//     // save user
+//     await user.save();
+//     console.log("user update hogiya...");
 
-const deleteUser = async (req, res) => {
+//     return res.status(200).json({
+//       status: "true",
+//       message: "updated user successfully",
+//       user: user,
+//     });
+//   } catch (error) {
+//     throw error.message;
+//   }
+// };
 
-     throw "custom generated error"
-    const {id} = req.params;
+// const deleteUser = async (req, res) => {
+//   throw "custom generated error";
+//   const { id } = req.params;
 
-    try {
-    const findUser = await User.findByIdAndDelete(id)    
+//   try {
+//     const findUser = await User.findByIdAndDelete(id);
 
-    
-return res.status(200).json({
-    status:"true",
-    message :"user deleted successfully",
-})
-    } catch (error) {
-         res.status(400).json({
-            status:"false",
-            message:error.message
+//     return res.status(200).json({
+//       status: "true",
+//       message: "user deleted successfully",
+//     });
+//   } catch (error) {
+//     res.status(400).json({
+//       status: "false",
+//       message: error.message,
+//     });
+//   }
+// };
 
-        })
-    }
-}
-
-export {getAllUsers, updateUserController, deleteUser}
+export { getAllUsers, updateUser };
