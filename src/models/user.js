@@ -1,12 +1,10 @@
 import mongoose from 'mongoose'
 
-
 const userSchema = new mongoose.Schema({
     userName : {
         type:String,
         unique: true,
         required: true
-        // minLength: [3, "username must above 3 characters"]
     },
     email:{
         type:String,
@@ -25,7 +23,7 @@ const userSchema = new mongoose.Schema({
     age:{
         type:Number,
         required:true,
-        min : [18,"age must greater than 18"]
+        min : [18,"age must greater than 17"]
     },
     about:String
 })
