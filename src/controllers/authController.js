@@ -11,6 +11,7 @@ const signupController = async (req, res) => {
       message: "user signup successfully!",
     });
   } catch (error) {
+
     console.log(error.message);
     return res.status(400).json({
       status: "false",
@@ -31,13 +32,6 @@ const loginController = async (req, res) => {
     }
     const user = await User.findOne({ email: email });
 
-    // if (!user) {
-    //   res.status(404).json({
-    //     status: "false",
-    //     message: "User Not Found",
-    //   });
-    // }
-
     const token = jwt.sign(
       {
         id: user._id,
@@ -47,14 +41,7 @@ const loginController = async (req, res) => {
       { expiresIn: 60*60 },
     );
 
-    if (user.email !== email) {
-      res.status(400).json({
-        status: "false",
-        message: "Invalid Credentials",
-      });
-    }
-
-    if (user.password !== password) {
+    if (user.password !== password || user.email !== email) {
       res.status(400).json({
         status: "false",
         message: "Invalid Credentials",
@@ -66,7 +53,9 @@ const loginController = async (req, res) => {
       message: "Login successfully",
       token: token
     });
+
   } catch (error) {
+    
     console.log(error.message);
     return res.status(400).json({
       status: "false",
