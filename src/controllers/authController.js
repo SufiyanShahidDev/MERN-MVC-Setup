@@ -1,18 +1,31 @@
 import User from "../models/user.js";
 import jwt from "jsonwebtoken";
+import bcrypt from "bcryptjs";
 
 const signupController = async (req, res) => {
   try {
-    const user = new User(req.body);
-    await user.save();
+    const body = req.body;
+    console.log("request body: ", body);
 
-    return res.status(200).json({
-      status: "true",
-      message: "user signup successfully!",
+    if (!body.email || !body.password) {
+      errRes(400, false, "all fields are required", res);
+    }
+
+    bcrypt.genSalt(12, (err, salt) => {
+      bcrypt.hash(req.body.password, salt, async function (err, hash) {
+        // Store hash in your password DB
+
+        const user = new User(body);
+        user.password = hash;
+        await user.save();
+
+        res.status(200).json({
+          status: "true",
+          message: "User signup successfully",
+        });
+      });
     });
   } catch (error) {
-
-    console.log(error.message);
     return res.status(400).json({
       status: "false",
       message: error.message,
@@ -32,30 +45,37 @@ const loginController = async (req, res) => {
     }
     const user = await User.findOne({ email: email });
 
-    const token = jwt.sign(
+    bcrypt.compare(password, user.password, (err, result) => {
+    if (result) {
+      // console.log("login is running");
+
+      const token = jwt.sign(
       {
         id: user._id,
-        email: user.email
+        email: user.email,
       },
       process.env.JWT_SECRET_KEY,
-      { expiresIn: 60*60 },
+      { expiresIn: 60 * 60 },
     );
 
-    if (user.password !== password || user.email !== email) {
+    return res.status(200).json({
+      status: "true",
+      message: "Login successfully",
+      token: token,
+    });
+      
+    }else{
+      if (user.password !== password || user.email !== email) {
       res.status(400).json({
         status: "false",
         message: "Invalid Credentials",
       });
     }
+    }
+});
 
-    return res.status(200).json({
-      status: "true",
-      message: "Login successfully",
-      token: token
-    });
-
-  } catch (error) {
     
+  } catch (error) {
     console.log(error.message);
     return res.status(400).json({
       status: "false",
