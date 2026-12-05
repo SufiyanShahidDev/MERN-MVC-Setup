@@ -1,6 +1,9 @@
 import User from "../models/user.js";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
+import { sendEmailOTP } from "../services/email.js";
+import { v4 as uuidv4 } from 'uuid';
+
 
 const signupController = async (req, res) => {
   try {
@@ -18,6 +21,10 @@ const signupController = async (req, res) => {
         const user = new User(body);
         user.password = hash;
         await user.save();
+
+const otp = uuidv4().slice(0,6)
+
+        sendEmailOTP(req.body.email, otp)
 
         res.status(200).json({
           status: "true",
